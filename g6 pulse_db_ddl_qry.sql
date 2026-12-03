@@ -1,4 +1,4 @@
-SELECT VERSION(); -- mysql version 
+SELECT VERSION() -- mysql version 
 SHOW DATABASES; -- show all databases
 CREATE DATABASE pulse_it2r3; -- create database name: pulse_it2r3
 
