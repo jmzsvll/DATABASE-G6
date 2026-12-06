@@ -588,6 +588,10 @@ ORDER BY c.concern_id, r.response_date;
 -- 5.1 IN subquery: students who have a Pending concern
 SELECT first_name, last_name FROM student
 WHERE student_id IN (SELECT student_id FROM concern WHERE status = 'Pending');
+-- 5.2 EXISTS / NOT EXISTS: assignments with no response yet
+SELECT a.assignment_id, a.concern_id FROM assignment a
+WHERE NOT EXISTS (SELECT 1 FROM response r WHERE r.assignment_id = a.assignment_id);
+
 
 -- =====================================================================
 -- 6. UPDATE SCENARIOS  (manual section 8)  - each one rolled back
