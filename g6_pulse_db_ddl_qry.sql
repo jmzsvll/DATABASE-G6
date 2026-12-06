@@ -561,6 +561,15 @@ WHERE date_submitted BETWEEN '2026-09-20' AND '2026-09-30';
 SELECT concern_id, status FROM concern;
 ROLLBACK;
 
+-- 6.5 UPDATE with JOIN: resolve every concern that has a response
+START TRANSACTION;
+UPDATE concern c
+JOIN assignment a ON a.concern_id = c.concern_id
+JOIN response r ON r.assignment_id = a.assignment_id
+SET c.status = 'Resolved';
+SELECT concern_id, status FROM concern;
+ROLLBACK;
+
 
 
 -- =====================================================================
