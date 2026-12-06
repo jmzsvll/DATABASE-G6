@@ -693,3 +693,12 @@ JOIN concern c ON c.student_id = s.student_id
 JOIN category cat ON cat.category_id = c.category_id
 WHERE s.student_id = 100001;
 
+-- 9.4 Response time per concern (days from submission to first response)
+SELECT c.concern_id, c.date_submitted,
+       MIN(r.response_date) AS first_response,
+       DATEDIFF(MIN(r.response_date), c.date_submitted) AS days_to_first_response
+FROM concern c
+JOIN assignment a ON a.concern_id = c.concern_id
+JOIN response r ON r.assignment_id = a.assignment_id
+GROUP BY c.concern_id, c.date_submitted
+ORDER BY days_to_first_response DESC;
