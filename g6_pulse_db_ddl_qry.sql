@@ -457,10 +457,27 @@ SELECT * FROM student;
 ROLLBACK;
 
 
-
-
 -- >>> MEMBER 2: 2. SELECT and operators + 3. Aggregates 
 
+-- =====================================================================
+-- 2. SELECT BASICS AND OPERATORS  (manual section 4)
+-- =====================================================================
+
+-- 2.1 All records / selected columns / aliases
+SELECT * FROM student;
+SELECT first_name, last_name, program FROM student;
+SELECT first_name AS 'First Name', last_name AS 'Last Name'
+FROM student WHERE student_id = 100001;
+
+-- 2.2 DISTINCT, ORDER BY, LIMIT
+SELECT DISTINCT year_level FROM student ORDER BY year_level;
+SELECT concern_id, status, date_submitted FROM concern ORDER BY date_submitted;
+SELECT concern_id, status, date_submitted FROM concern ORDER BY date_submitted DESC LIMIT 3;
+
+-- 2.3 Comparison operators
+SELECT * FROM concern WHERE status = 'Pending';
+SELECT * FROM concern WHERE status <> 'Resolved';
+SELECT * FROM concern WHERE date_submitted >= '2026-09-15';
 
 
 
