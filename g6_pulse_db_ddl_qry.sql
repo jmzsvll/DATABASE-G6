@@ -563,13 +563,12 @@ SELECT o.official_id, o.first_name, o.last_name, o.position
 FROM official o
 LEFT JOIN assignment a ON a.official_id = o.official_id
 WHERE a.assignment_id IS NULL;
-
-
-
-
--- >>> MEMBER 4: 6. UPDATE + 7. DELETE scenarios  
-
-
+-- 4.3 Three tables: concern + student + category
+SELECT c.concern_id, s.first_name, s.last_name, cat.category_name, c.status
+FROM concern c
+JOIN student s ON s.student_id = c.student_id
+JOIN category cat ON cat.category_id = c.category_id
+ORDER BY c.concern_id;
 -- =====================================================================
 -- 6. UPDATE SCENARIOS  (manual section 8)  - each one rolled back
 -- =====================================================================
