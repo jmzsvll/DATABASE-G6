@@ -581,6 +581,14 @@ SET c.status = 'Resolved';
 SELECT concern_id, status FROM concern;
 ROLLBACK;
 
+-- 6.6 UPDATE errors (run ONE at a time)
+-- Invalid CHECK, expected 3819
+UPDATE concern SET status = 'Closed' WHERE concern_id = 400001;
+-- Invalid foreign key, expected 1452
+UPDATE concern SET student_id = 999999 WHERE concern_id = 400001;
+-- Missing record: 0 rows affected, no error
+UPDATE concern SET status = 'Resolved' WHERE concern_id = 999999;
+
 
 
 -- =====================================================================
