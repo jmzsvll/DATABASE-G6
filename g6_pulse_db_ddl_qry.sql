@@ -619,3 +619,9 @@ SELECT * FROM concern WHERE concern_id = @new_concern_id;
 -- Use ROLLBACK to keep the data clean, or COMMIT to keep the new records.
 ROLLBACK;
 
+-- =====================================================================
+-- 9. BUSINESS REPORTS  (manual section 11)
+-- =====================================================================
+
+-- 9.1 Concerns per status
+SELECT status, COUNT(*) AS total FROM concern GROUP BY status;
