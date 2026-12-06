@@ -613,7 +613,10 @@ FROM concern;
 SELECT c.concern_id, c.date_submitted, a.date_assigned,
        DATEDIFF(a.date_assigned, c.date_submitted) AS days_to_assign
 FROM concern c JOIN assignment a ON a.concern_id = c.concern_id;
-
+-- 5.7 UNION
+SELECT first_name, last_name, school_email FROM student
+UNION
+SELECT first_name, last_name, school_email FROM official;
 
 
 -- =====================================================================
