@@ -495,6 +495,10 @@ SELECT * FROM student WHERE school_email LIKE '%@ustp.edu.ph';
 SELECT * FROM concern WHERE description LIKE '%leak%';
 SELECT * FROM student WHERE program NOT LIKE '%Engineering%';
 
+-- 2.7 IS NULL / IS NOT NULL (official.title is nullable)
+SELECT * FROM official WHERE title IS NOT NULL;
+SELECT * FROM official WHERE title IS NULL;
+
 -- >>> MEMBER 3: 4. JOINS + 5. Subqueries and functions  
 
 
