@@ -550,6 +550,14 @@ SELECT * FROM official WHERE title IS NULL;
 
 
 -- >>> MEMBER 3: 4. JOINS + 5. Subqueries and functions  
+-- =====================================================================
+-- 4. JOINS  (manual section 6)
+-- =====================================================================
+
+-- 4.1 INNER JOIN: concern + student
+SELECT c.concern_id, s.first_name, s.last_name, c.status
+FROM concern c
+INNER JOIN student s ON s.student_id = c.student_id;
 
 
 
