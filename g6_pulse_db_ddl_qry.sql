@@ -609,6 +609,10 @@ SELECT concern_id, status,
     ELSE 'Done'
   END AS remark
 FROM concern;
+-- 5.6 Date functions: days from submission to assignment
+SELECT c.concern_id, c.date_submitted, a.date_assigned,
+       DATEDIFF(a.date_assigned, c.date_submitted) AS days_to_assign
+FROM concern c JOIN assignment a ON a.concern_id = c.concern_id;
 
 
 
