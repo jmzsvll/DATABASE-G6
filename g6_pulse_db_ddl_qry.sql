@@ -552,6 +552,11 @@ SELECT * FROM official WHERE title IS NULL;
 -- 3. AGGREGATES AND GROUP BY  (manual section 5)
 -- =====================================================================
 
+SELECT COUNT(*) AS total_concerns FROM concern;
+SELECT COUNT(DISTINCT student_id) AS students_with_concerns FROM concern;
+SELECT MIN(date_submitted) AS earliest, MAX(date_submitted) AS latest FROM concern;
+
+SELECT status, COUNT(*) AS total FROM concern GROUP BY status;
 
 -- =====================================================================
 -- 4. JOINS  (manual section 6)
