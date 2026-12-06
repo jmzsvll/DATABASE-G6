@@ -547,6 +547,20 @@ WHERE student_id = 100001;
 SELECT * FROM student WHERE student_id = 100001;
 ROLLBACK;
 
+-- 6.3 Multiple rows
+START TRANSACTION;
+UPDATE concern SET status = 'In Progress' WHERE status = 'Pending';
+SELECT concern_id, status FROM concern;
+ROLLBACK;
+
+-- 6.4 IN and BETWEEN
+START TRANSACTION;
+UPDATE concern SET status = 'Resolved' WHERE concern_id IN (400004, 400005);
+UPDATE concern SET status = 'Resolved'
+WHERE date_submitted BETWEEN '2026-09-20' AND '2026-09-30';
+SELECT concern_id, status FROM concern;
+ROLLBACK;
+
 
 
 -- =====================================================================
