@@ -601,6 +601,14 @@ FROM student;
 SELECT CONCAT(IFNULL(title, ''), ' ', first_name, ' ', last_name) AS official_name,
        position
 FROM official;
+-- 5.5 CASE
+SELECT concern_id, status,
+  CASE status
+    WHEN 'Pending' THEN 'Not yet handled'
+    WHEN 'In Progress' THEN 'Being handled'
+    ELSE 'Done'
+  END AS remark
+FROM concern;
 
 
 
