@@ -449,6 +449,15 @@ VALUES ('Parking and Transport'), ('Dormitory'), ('Clinic and Health Services');
 SELECT * FROM category;
 ROLLBACK;
 
+-- 1.3 Selected columns (student_id is generated)
+START TRANSACTION;
+INSERT INTO student (first_name, last_name, school_email, program, year_level)
+VALUES ('Demo', 'Student', 'demo.student@ustp.edu.ph', 'BS Information Technology', '1st Year');
+SELECT * FROM student;
+ROLLBACK;
+
+
+
 
 -- >>> MEMBER 2: 2. SELECT and operators + 3. Aggregates 
 
