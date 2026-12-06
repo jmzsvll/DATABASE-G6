@@ -582,6 +582,14 @@ LEFT JOIN response r ON r.assignment_id = a.assignment_id
 ORDER BY c.concern_id, r.response_date;
 
 -- =====================================================================
+-- 5. SUBQUERIES AND FUNCTIONS  (manual section 7)
+-- =====================================================================
+
+-- 5.1 IN subquery: students who have a Pending concern
+SELECT first_name, last_name FROM student
+WHERE student_id IN (SELECT student_id FROM concern WHERE status = 'Pending');
+
+-- =====================================================================
 -- 6. UPDATE SCENARIOS  (manual section 8)  - each one rolled back
 -- =====================================================================
 
