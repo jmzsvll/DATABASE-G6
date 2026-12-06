@@ -469,6 +469,16 @@ INSERT INTO category SET category_name = 'Demo Category';
 SELECT * FROM category;
 ROLLBACK;
 
+-- 1.6 Copy records (DDL commits implicitly, so no transaction here)
+CREATE TABLE student_backup LIKE student;
+-- If MySQL complains about duplicate constraint names, use this instead:
+-- CREATE TABLE student_backup AS SELECT * FROM student WHERE 1 = 0;
+INSERT INTO student_backup SELECT * FROM student WHERE year_level = '1st Year';
+SELECT * FROM student_backup;      -- expected: 3 rows
+DROP TABLE student_backup;
+
+
+
 
 -- =====================================================================
 -- 2. SELECT BASICS AND OPERATORS  (manual section 4)
