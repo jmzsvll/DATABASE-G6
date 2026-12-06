@@ -564,6 +564,12 @@ JOIN category cat ON cat.category_id = c.category_id
 GROUP BY cat.category_name
 ORDER BY total DESC
 
+ -- HAVING: categories with more than 2 concerns
+SELECT category_id, COUNT(*) AS total
+FROM concern
+GROUP BY category_id
+HAVING COUNT(*) > 2;
+
 -- =====================================================================
 -- 4. JOINS  (manual section 6)
 -- =====================================================================
