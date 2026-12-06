@@ -463,6 +463,13 @@ VALUES (100001, 200004, 'Demo: default values test.');
 SELECT * FROM concern WHERE description = 'Demo: default values test.';
 ROLLBACK;
 
+-- 1.5 INSERT ... SET
+START TRANSACTION;
+INSERT INTO category SET category_name = 'Demo Category';
+SELECT * FROM category;
+ROLLBACK;
+
+
 -- =====================================================================
 -- 2. SELECT BASICS AND OPERATORS  (manual section 4)
 -- =====================================================================
