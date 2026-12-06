@@ -599,3 +599,23 @@ ROLLBACK TO SAVEPOINT status_updated;
 SELECT concern_id, status FROM concern WHERE concern_id = 400004;   -- In Progress
 ROLLBACK;
 
+-- 8.4 Safe update mode
+SELECT @@SQL_SAFE_UPDATES;
+
+-- 8.5 PULSE operation: student submits a concern, official is assigned,
+--     official responds (all-or-nothing)
+START TRANSACTION;
+INSERT INTO concern (student_id, category_id, description)
+VALUES (100001, 200003, 'Demo: projector in the computer laboratory is not working.');
+SET @new_concern_id = LAST_INSERT_ID();
+INSERT INTO assignment (concern_id, official_id, date_assigned)
+VALUES (@new_concern_id, 300005, CURDATE());
+SET @new_assignment_id = LAST_INSERT_ID();
+INSERT INTO response (assignment_id, response_message, response_date)
+VALUES (@new_assignment_id, 'ICT Services will check the projector today.', CURDATE());
+UPDATE concern SET status = 'In Progress' WHERE concern_id = @new_concern_id;
+SELECT @new_concern_id, @new_assignment_id;
+SELECT * FROM concern WHERE concern_id = @new_concern_id;
+-- Use ROLLBACK to keep the data clean, or COMMIT to keep the new records.
+ROLLBACK;
+
