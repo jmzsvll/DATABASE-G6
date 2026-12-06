@@ -644,3 +644,10 @@ ROLLBACK;
 
 -- 9.1 Concerns per status
 SELECT status, COUNT(*) AS total FROM concern GROUP BY status;
+
+-- 9.2 Official workload
+SELECT o.first_name, o.last_name, o.position, COUNT(a.assignment_id) AS assigned_concerns
+FROM official o
+LEFT JOIN assignment a ON a.official_id = o.official_id
+GROUP BY o.official_id, o.first_name, o.last_name, o.position
+ORDER BY assigned_concerns DESC;
