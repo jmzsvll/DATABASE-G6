@@ -569,6 +569,18 @@ FROM concern c
 JOIN student s ON s.student_id = c.student_id
 JOIN category cat ON cat.category_id = c.category_id
 ORDER BY c.concern_id;
+-- 4.4 Full trail: concern, student, category, official, response
+SELECT c.concern_id, s.last_name AS student, cat.category_name,
+       o.last_name AS official, a.date_assigned,
+       r.response_message, r.response_date
+FROM concern c
+JOIN student s ON s.student_id = c.student_id
+JOIN category cat ON cat.category_id = c.category_id
+JOIN assignment a ON a.concern_id = c.concern_id
+JOIN official o ON o.official_id = a.official_id
+LEFT JOIN response r ON r.assignment_id = a.assignment_id
+ORDER BY c.concern_id, r.response_date;
+
 -- =====================================================================
 -- 6. UPDATE SCENARIOS  (manual section 8)  - each one rolled back
 -- =====================================================================
