@@ -544,3 +544,10 @@ COMMIT;
 SELECT concern_id, status FROM concern WHERE concern_id = 400004;
 -- restore the baseline
 UPDATE concern SET status = 'Pending' WHERE concern_id = 400004;
+
+-- 8.2 ROLLBACK
+START TRANSACTION;
+UPDATE concern SET status = 'Resolved' WHERE concern_id = 400004;
+ROLLBACK;
+SELECT concern_id, status FROM concern WHERE concern_id = 400004;
+
