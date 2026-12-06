@@ -567,3 +567,12 @@ UPDATE concern SET status = 'Resolved' WHERE concern_id = 400004;
 ROLLBACK;
 SELECT concern_id, status FROM concern WHERE concern_id = 400004;
 
+-- 8.3 SAVEPOINT
+START TRANSACTION;
+UPDATE concern SET status = 'In Progress' WHERE concern_id = 400004;
+SAVEPOINT status_updated;
+UPDATE concern SET status = 'Resolved' WHERE concern_id = 400004;
+ROLLBACK TO SAVEPOINT status_updated;
+SELECT concern_id, status FROM concern WHERE concern_id = 400004;   -- In Progress
+ROLLBACK;
+
