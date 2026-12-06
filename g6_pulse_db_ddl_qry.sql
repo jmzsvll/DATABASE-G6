@@ -477,6 +477,17 @@ INSERT INTO student_backup SELECT * FROM student WHERE year_level = '1st Year';
 SELECT * FROM student_backup;      -- expected: 3 rows
 DROP TABLE student_backup;
 
+-- 1.7 Errors (run ONE at a time, each should fail)
+-- Duplicate key, expected 1062
+INSERT INTO category VALUES (200001, 'Other');
+-- Invalid foreign key, expected 1452
+INSERT INTO concern (student_id, category_id, description)
+VALUES (999999, 200001, 'Test concern');
+-- Required column, expected 1048
+INSERT INTO category (category_name) VALUES (NULL);
+-- CHECK constraint, expected 3819
+INSERT INTO concern (student_id, category_id, description, status)
+VALUES (100001, 200001, 'Test concern', 'Closed');
 
 
 
