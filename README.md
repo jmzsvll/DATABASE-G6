@@ -22,18 +22,3 @@ PULSE records concerns that students submit about school facilities, assigns eac
 
 Every data change is run inside `START TRANSACTION` and ended with `ROLLBACK`, unless the scenario practices `COMMIT`.
 
-## How to run
-1. Use MySQL 8.0.16 or later (needed for CHECK constraints).
-2. Open the SQL file in VS Code (or any MySQL client) connected to your server.
-3. Run the statements from top to bottom, one block at a time.
-4. The statements marked "expected error" are meant to fail.
-
-## Contributions
-| Member | Part |
-|---|---|
-| Ckalil Camama | Setup and INSERT scenarios |
-| Andre Seville | SELECT, operators, aggregates |
-| Michael Arda | Joins, subqueries and functions |
-| Theo Buenafe | UPDATE and DELETE scenarios |
-| Prince Calio | Transactions and business reports |
-
