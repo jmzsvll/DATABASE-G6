@@ -548,8 +548,11 @@ SELECT * FROM student WHERE program NOT LIKE '%Engineering%';
 SELECT * FROM official WHERE title IS NOT NULL;
 SELECT * FROM official WHERE title IS NULL;
 
+-- =====================================================================
+-- 3. AGGREGATES AND GROUP BY  (manual section 5)
+-- =====================================================================
 
--- >>> MEMBER 3: 4. JOINS + 5. Subqueries and functions  
+
 -- =====================================================================
 -- 4. JOINS  (manual section 6)
 -- =====================================================================
