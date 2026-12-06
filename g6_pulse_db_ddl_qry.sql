@@ -558,6 +558,12 @@ SELECT MIN(date_submitted) AS earliest, MAX(date_submitted) AS latest FROM conce
 
 SELECT status, COUNT(*) AS total FROM concern GROUP BY status;
 
+SELECT cat.category_name, COUNT(*) AS total
+FROM concern c
+JOIN category cat ON cat.category_id = c.category_id
+GROUP BY cat.category_name
+ORDER BY total DESC
+
 -- =====================================================================
 -- 4. JOINS  (manual section 6)
 -- =====================================================================
