@@ -594,6 +594,13 @@ WHERE NOT EXISTS (SELECT 1 FROM response r WHERE r.assignment_id = a.assignment_
 -- 5.3 Subquery with aggregate: concerns submitted after the average date
 SELECT concern_id, date_submitted FROM concern
 WHERE date_submitted > (SELECT FROM_DAYS(AVG(TO_DAYS(date_submitted))) FROM concern);
+-- 5.4 String functions
+SELECT UPPER(last_name) AS last_name_upper,
+       CONCAT(first_name, ' ', last_name) AS full_name
+FROM student;
+SELECT CONCAT(IFNULL(title, ''), ' ', first_name, ' ', last_name) AS official_name,
+       position
+FROM official;
 
 
 
