@@ -512,6 +512,17 @@ SELECT * FROM official WHERE title IS NULL;
 
 -- >>> MEMBER 4: 6. UPDATE + 7. DELETE scenarios  
 
+-- =====================================================================
+-- 6. UPDATE SCENARIOS  (manual section 8)  - each one rolled back
+-- =====================================================================
+
+-- 6.1 Single column
+START TRANSACTION;
+UPDATE concern SET status = 'In Progress' WHERE concern_id = 400004;
+SELECT concern_id, status FROM concern WHERE concern_id = 400004;
+ROLLBACK;
+SELECT concern_id, status FROM concern WHERE concern_id = 400004;   -- back to Pending
+
 
 
 
