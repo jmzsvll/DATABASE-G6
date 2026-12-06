@@ -436,7 +436,18 @@ SHOW TABLES;
 -- 1. INSERT SCENARIOS  (manual section 3)
 -- =====================================================================
 
+-- 1.1 Single record
+START TRANSACTION;
+INSERT INTO category (category_name) VALUES ('Canteen and Food Services');
+SELECT * FROM category;
+ROLLBACK;
 
+-- 1.2 Multiple records
+START TRANSACTION;
+INSERT INTO category (category_name)
+VALUES ('Parking and Transport'), ('Dormitory'), ('Clinic and Health Services');
+SELECT * FROM category;
+ROLLBACK;
 
 
 -- >>> MEMBER 2: 2. SELECT and operators + 3. Aggregates 
