@@ -530,6 +530,12 @@ SELECT concern_id, status FROM concern WHERE concern_id = 400004;
 ROLLBACK;
 SELECT concern_id, status FROM concern WHERE concern_id = 400004;   -- back to Pending
 
+-- 6.2 Multiple columns
+START TRANSACTION;
+UPDATE student SET program = 'BS Computer Science', year_level = '2nd Year'
+WHERE student_id = 100001;
+SELECT * FROM student WHERE student_id = 100001;
+ROLLBACK;
 
 
 
