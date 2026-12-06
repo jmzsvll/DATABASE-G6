@@ -493,6 +493,14 @@ VALUES (100001, 200001, 'Test concern', 'Closed');
 INSERT IGNORE INTO category VALUES (200001, 'Other');
 SHOW WARNINGS;
 
+-- 1.9 Upsert (ON DUPLICATE KEY UPDATE)
+START TRANSACTION;
+INSERT INTO category VALUES (200001, 'Classrooms and Offices')
+ON DUPLICATE KEY UPDATE category_name = 'Classrooms and Offices (Updated)';
+SELECT * FROM category;
+ROLLBACK;
+
+
 
 
 -- =====================================================================
