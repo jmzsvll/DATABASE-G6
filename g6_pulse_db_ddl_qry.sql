@@ -457,8 +457,6 @@ SELECT * FROM student;
 ROLLBACK;
 
 
--- >>> MEMBER 2: 2. SELECT and operators + 3. Aggregates 
-
 -- =====================================================================
 -- 2. SELECT BASICS AND OPERATORS  (manual section 4)
 -- =====================================================================
@@ -485,6 +483,17 @@ SELECT * FROM concern WHERE status = 'Pending' OR status = 'In Progress';
 SELECT * FROM concern WHERE NOT status = 'Resolved';
 SELECT * FROM concern
 WHERE (status = 'Pending' OR status = 'In Progress') AND category_id = 200001;
+
+-- 2.5 BETWEEN, IN, NOT IN
+SELECT * FROM concern WHERE date_submitted BETWEEN '2026-09-01' AND '2026-09-15';
+SELECT * FROM concern WHERE category_id IN (200001, 200002);
+SELECT * FROM concern WHERE category_id NOT IN (200001, 200002);
+
+-- 2.6 LIKE (prefix, suffix, contains, NOT LIKE)
+SELECT * FROM student WHERE first_name LIKE 'M%';
+SELECT * FROM student WHERE school_email LIKE '%@ustp.edu.ph';
+SELECT * FROM concern WHERE description LIKE '%leak%';
+SELECT * FROM student WHERE program NOT LIKE '%Engineering%';
 
 -- >>> MEMBER 3: 4. JOINS + 5. Subqueries and functions  
 
