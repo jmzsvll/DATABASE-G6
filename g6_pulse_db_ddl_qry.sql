@@ -479,7 +479,12 @@ SELECT * FROM concern WHERE status = 'Pending';
 SELECT * FROM concern WHERE status <> 'Resolved';
 SELECT * FROM concern WHERE date_submitted >= '2026-09-15';
 
-
+-- 2.4 AND, OR, NOT, parentheses
+SELECT * FROM concern WHERE status = 'Resolved' AND category_id = 200002;
+SELECT * FROM concern WHERE status = 'Pending' OR status = 'In Progress';
+SELECT * FROM concern WHERE NOT status = 'Resolved';
+SELECT * FROM concern
+WHERE (status = 'Pending' OR status = 'In Progress') AND category_id = 200001;
 
 -- >>> MEMBER 3: 4. JOINS + 5. Subqueries and functions  
 
