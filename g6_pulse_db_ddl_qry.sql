@@ -474,10 +474,7 @@ SELECT DISTINCT year_level FROM student ORDER BY year_level;
 SELECT concern_id, status, date_submitted FROM concern ORDER BY date_submitted;
 SELECT concern_id, status, date_submitted FROM concern ORDER BY date_submitted DESC LIMIT 3;
 
--- 2.3 Comparison operators
-SELECT * FROM concern WHERE status = 'Pending';
-SELECT * FROM concern WHERE status <> 'Resolved';
-SELECT * FROM concern WHERE date_submitted >= '2026-09-15';
+
 
 
 
