@@ -735,3 +735,9 @@ FROM concern_totals ct
 JOIN category cat ON cat.category_id = ct.category_id
 ORDER BY ct.total DESC;
 
+-- 9.7 Window function RANK: categories ranked by number of concerns
+SELECT cat.category_name, COUNT(*) AS total,
+       RANK() OVER (ORDER BY COUNT(*) DESC) AS rank_no
+FROM concern c
+JOIN category cat ON cat.category_id = c.category_id
+GROUP BY cat.category_name;
