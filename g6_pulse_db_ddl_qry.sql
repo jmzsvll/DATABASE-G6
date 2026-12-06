@@ -456,6 +456,12 @@ VALUES ('Demo', 'Student', 'demo.student@ustp.edu.ph', 'BS Information Technolog
 SELECT * FROM student;
 ROLLBACK;
 
+-- 1.4 Default values (status = Pending, date_submitted = today)
+START TRANSACTION;
+INSERT INTO concern (student_id, category_id, description)
+VALUES (100001, 200004, 'Demo: default values test.');
+SELECT * FROM concern WHERE description = 'Demo: default values test.';
+ROLLBACK;
 
 -- =====================================================================
 -- 2. SELECT BASICS AND OPERATORS  (manual section 4)
