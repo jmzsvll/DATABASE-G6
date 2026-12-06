@@ -630,6 +630,16 @@ DELETE FROM student WHERE student_id = 100001;
 -- Expected 1451: assignments still reference this concern
 DELETE FROM concern WHERE concern_id = 400001;
 
+-- 7.4 Child before parent: the correct deletion order
+START TRANSACTION;
+DELETE FROM response   WHERE assignment_id = 500001;
+DELETE FROM assignment WHERE concern_id    = 400001;
+DELETE FROM concern    WHERE concern_id    = 400001;
+SELECT * FROM concern;
+ROLLBACK;
+
+
+
 
 -- =====================================================================
 -- 8. TRANSACTIONS  (manual section 10)
