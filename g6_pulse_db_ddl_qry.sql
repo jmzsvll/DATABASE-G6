@@ -589,6 +589,17 @@ UPDATE concern SET student_id = 999999 WHERE concern_id = 400001;
 -- Missing record: 0 rows affected, no error
 UPDATE concern SET status = 'Resolved' WHERE concern_id = 999999;
 
+-- =====================================================================
+-- 7. DELETE SCENARIOS  (manual section 9)  - each one rolled back
+-- =====================================================================
+
+-- 7.1 Single row (a new category with no concerns)
+START TRANSACTION;
+INSERT INTO category (category_name) VALUES ('Delete Me');
+DELETE FROM category WHERE category_name = 'Delete Me';
+SELECT * FROM category;
+ROLLBACK;
+
 
 
 -- =====================================================================
