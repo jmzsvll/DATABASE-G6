@@ -515,5 +515,14 @@ SELECT * FROM official WHERE title IS NULL;
 
 
 
--- >>> MEMBER 5: 8. Transactions + 9. Business reports  
+-- =====================================================================
+-- 8. TRANSACTIONS  (manual section 10)
+-- =====================================================================
 
+-- 8.1 COMMIT: permanent change (we undo it afterwards)
+START TRANSACTION;
+UPDATE concern SET status = 'In Progress' WHERE concern_id = 400004;
+COMMIT;
+SELECT concern_id, status FROM concern WHERE concern_id = 400004;
+-- restore the baseline
+UPDATE concern SET status = 'Pending' WHERE concern_id = 400004;
