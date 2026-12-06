@@ -427,7 +427,14 @@ SELECT * FROM concern;
 SELECT * FROM assignment;
 SELECT * FROM response;
 
--- >>> MEMBER 1: Setup + 1. INSERT scenarios 
+
+USE pulse_it2r3;
+SELECT DATABASE();
+SHOW TABLES;
+
+-- =====================================================================
+-- 1. INSERT SCENARIOS  (manual section 3)
+-- =====================================================================
 
 
 
