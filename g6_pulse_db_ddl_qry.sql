@@ -591,6 +591,10 @@ WHERE student_id IN (SELECT student_id FROM concern WHERE status = 'Pending');
 -- 5.2 EXISTS / NOT EXISTS: assignments with no response yet
 SELECT a.assignment_id, a.concern_id FROM assignment a
 WHERE NOT EXISTS (SELECT 1 FROM response r WHERE r.assignment_id = a.assignment_id);
+-- 5.3 Subquery with aggregate: concerns submitted after the average date
+SELECT concern_id, date_submitted FROM concern
+WHERE date_submitted > (SELECT FROM_DAYS(AVG(TO_DAYS(date_submitted))) FROM concern);
+
 
 
 -- =====================================================================
