@@ -489,6 +489,10 @@ INSERT INTO category (category_name) VALUES (NULL);
 INSERT INTO concern (student_id, category_id, description, status)
 VALUES (100001, 200001, 'Test concern', 'Closed');
 
+-- 1.8 INSERT IGNORE (0 rows inserted, duplicate becomes a warning)
+INSERT IGNORE INTO category VALUES (200001, 'Other');
+SHOW WARNINGS;
+
 
 
 -- =====================================================================
