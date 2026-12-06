@@ -558,6 +558,11 @@ SELECT * FROM official WHERE title IS NULL;
 SELECT c.concern_id, s.first_name, s.last_name, c.status
 FROM concern c
 INNER JOIN student s ON s.student_id = c.student_id;
+-- 4.2 LEFT JOIN: officials with NO assigned concern
+SELECT o.official_id, o.first_name, o.last_name, o.position
+FROM official o
+LEFT JOIN assignment a ON a.official_id = o.official_id
+WHERE a.assignment_id IS NULL;
 
 
 
