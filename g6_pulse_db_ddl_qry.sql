@@ -612,6 +612,12 @@ DELETE FROM category WHERE category_name = 'Delete Me';
 SELECT * FROM category;
 ROLLBACK;
 
+-- 7.2 Multiple rows with a condition (response rows are the last child)
+    START TRANSACTION;
+    DELETE FROM response WHERE response_date < '2026-09-10';
+    SELECT * FROM response;
+    ROLLBACK;
+    SELECT * FROM response;            -- all 10 rows restored
 
 
 -- =====================================================================
