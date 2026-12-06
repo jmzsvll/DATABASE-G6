@@ -666,3 +666,11 @@ FROM official o
 LEFT JOIN assignment a ON a.official_id = o.official_id
 GROUP BY o.official_id, o.first_name, o.last_name, o.position
 ORDER BY assigned_concerns DESC;
+
+-- 9.3 Student history
+SELECT s.first_name, s.last_name, c.concern_id, cat.category_name, c.status, c.date_submitted
+FROM student s
+JOIN concern c ON c.student_id = s.student_id
+JOIN category cat ON cat.category_id = c.category_id
+WHERE s.student_id = 100001;
+
