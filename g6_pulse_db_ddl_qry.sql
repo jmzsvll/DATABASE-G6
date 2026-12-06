@@ -500,8 +500,11 @@ ON DUPLICATE KEY UPDATE category_name = 'Classrooms and Offices (Updated)';
 SELECT * FROM category;
 ROLLBACK;
 
-
-
+-- 1.10 Generated ID
+START TRANSACTION;
+INSERT INTO category (category_name) VALUES ('Demo ID Category');
+SELECT LAST_INSERT_ID();
+ROLLBACK;
 
 -- =====================================================================
 -- 2. SELECT BASICS AND OPERATORS  (manual section 4)
@@ -545,12 +548,14 @@ SELECT * FROM student WHERE program NOT LIKE '%Engineering%';
 SELECT * FROM official WHERE title IS NOT NULL;
 SELECT * FROM official WHERE title IS NULL;
 
+
 -- >>> MEMBER 3: 4. JOINS + 5. Subqueries and functions  
 
 
 
 
 -- >>> MEMBER 4: 6. UPDATE + 7. DELETE scenarios  
+
 
 -- =====================================================================
 -- 6. UPDATE SCENARIOS  (manual section 8)  - each one rolled back
