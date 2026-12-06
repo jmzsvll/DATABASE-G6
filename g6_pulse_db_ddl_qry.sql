@@ -718,3 +718,20 @@ JOIN assignment a ON a.concern_id = c.concern_id
 JOIN response r ON r.assignment_id = a.assignment_id
 GROUP BY c.concern_id, c.date_submitted
 ORDER BY days_to_first_response DESC;
+
+-- 9.5 Unresolved concerns still waiting for a response
+SELECT c.concern_id, c.description, c.status
+FROM concern c
+JOIN assignment a ON a.concern_id = c.concern_id
+LEFT JOIN response r ON r.assignment_id = a.assignment_id
+WHERE r.response_id IS NULL;
+
+-- 9.6 CTE
+WITH concern_totals AS (
+SELECT category_id, COUNT(*) AS total FROM concern GROUP BY category_id
+)
+SELECT cat.category_name, ct.total
+FROM concern_totals ct
+JOIN category cat ON cat.category_id = ct.category_id
+ORDER BY ct.total DESC;
+
