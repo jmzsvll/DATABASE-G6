@@ -624,6 +624,12 @@ ROLLBACK;
     ROLLBACK;
     SELECT * FROM response;            -- all 10 rows restored
 
+-- 7.3 DELETE errors: referenced parent rows (run ONE at a time)
+-- Expected 1451: a concern still references this student
+DELETE FROM student WHERE student_id = 100001;
+-- Expected 1451: assignments still reference this concern
+DELETE FROM concern WHERE concern_id = 400001;
+
 
 -- =====================================================================
 -- 8. TRANSACTIONS  (manual section 10)
