@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PULSE – Student Concern Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1f3bd6; --blue-soft: #e4e9fd; --bg: #f4f5f7; --card: #fff; --line: #e6e8ee;
+    --text: #111827; --muted: #6b7280; --red: #dc2626; --green: #16a34a;
+    --pending-bg: #fff4d6; --pending: #b7791f; --progress-bg: #dfe6fd; --progress: #2a44c9;
+    --resolved-bg: #dcf3e4; --resolved: #1f7a43;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  a { color: var(--blue); text-decoration: none; cursor: pointer; }
+  a:hover { text-decoration: underline; }
+  [hidden] { display: none !important; }
+
+  /* Auth pages */
+  .auth { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .auth-card { width: 100%; max-width: 400px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 32px 30px; }
+  .auth-card .logo { text-align: center; padding: 0 0 18px; }
+  .auth-card h1 { font-size: 20px; text-align: center; margin: 0 0 4px; }
+  .auth-card .sub { text-align: center; }
+  .hint { margin-top: 18px; font-size: 12px; color: var(--muted); line-height: 1.6; background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 18px; }
+  .brand b { color: var(--text); font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+  .badge { background: var(--blue-soft); color: var(--blue); font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: #f0f2f6; border-radius: 8px; padding: 3px; margin-bottom: 18px; }
+  .seg button { font: inherit; font-size: 13px; border: 0; background: transparent; padding: 8px; border-radius: 6px; cursor: pointer; color: #374151; }
+  .seg button.on { background: var(--blue); color: #fff; font-weight: 500; }
+  .field { position: relative; }
+  .field input { background: #f3f4f7; border-color: #f3f4f7; padding-left: 32px; }
+  .field .ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; }
+  .field .ico.r { left: auto; right: 12px; }
+  .field:has(.ico.r) input { padding-left: 11px; padding-right: 32px; }
+  .field .eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: none; cursor: pointer; font-size: 14px; opacity: .6; }
+  .note { font-size: 11px; font-weight: 500; color: #374151; margin-top: 5px; }
+  .check-line { display: flex; gap: 6px; align-items: center; margin: 0; font-weight: 400; font-size: 13px; }
+  .check-line input { width: auto; }
+  .school { margin-top: 18px; background: #f0f2f6; border-radius: 8px; padding: 10px 12px; font-size: 11px; font-weight: 500; text-align: center; color: #374151; }
+  .grid-title { display: grid; grid-template-columns: 110px 1fr; gap: 0 12px; }
+  .auth-card { max-width: 420px; }
+  .auth-card .sub { text-align: center; font-size: 13px; }
+  .center { text-align: center; margin-top: 16px; font-size: 13px; }
+
+  /* App shell */
+  .layout { display: flex; min-height: 100vh; }
+  aside { width: 220px; background: #fff; border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+  .logo b { display: block; color: var(--blue); font-size: 20px; font-weight: 700; letter-spacing: .02em; }
+  .logo span { font-size: 11px; color: var(--muted); letter-spacing: .05em; }
+  aside .logo { padding: 0 8px 22px; }
+  nav a { display: block; padding: 9px 12px; border-radius: 6px; color: #374151; margin-bottom: 4px; }
+  nav a:hover { background: var(--bg); text-decoration: none; }
+  nav a.active { background: var(--blue); color: #fff; font-weight: 500; }
+  .signout { margin-top: auto; padding: 9px 12px; color: var(--red); font-size: 13px; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { height: 60px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; padding: 0 28px; gap: 10px; }
+  .who { text-align: right; line-height: 1.25; }
+  .who b { display: block; font-size: 13px; }
+  .who span { font-size: 11px; color: var(--muted); }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none; }
+  .avatar.big { width: 52px; height: 52px; font-size: 17px; }
+  .content { padding: 28px 36px 60px; max-width: 1150px; width: 100%; }
+  .narrow { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .stat, .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .stat { padding: 16px 18px; }
+  .stat small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  .stat b { display: block; font-size: 28px; margin-top: 6px; }
+  .card { padding: 20px 22px; margin-bottom: 18px; }
+  .card h2 { font-size: 17px; margin: 0 0 14px; }
+  .card h3 { font-size: 14px; margin: 0 0 14px; }
+
+  /* Forms */
+  label { display: block; font-size: 13px; font-weight: 500; margin: 14px 0 6px; }
+  input, select, textarea { width: 100%; font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue-soft); border-color: var(--blue); }
+  input:disabled { background: #f0f1f4; color: var(--muted); }
+  textarea { min-height: 110px; resize: vertical; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .count { font-size: 11px; color: var(--muted); text-align: right; margin-top: 4px; }
+  .radios { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .radio { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; cursor: pointer; font-size: 13px; margin: 0; font-weight: 400; }
+  .radio input { width: auto; margin: 0; accent-color: var(--blue); }
+  .radio:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); }
+  .btn { font: inherit; font-size: 13px; font-weight: 500; padding: 9px 18px; border: 1px solid var(--blue); background: var(--blue); color: #fff; border-radius: 7px; cursor: pointer; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn.ghost { background: #fff; color: #374151; border-color: var(--line); }
+  .btn.full { width: 100%; margin-top: 18px; padding: 11px; }
+  .actions { display: flex; gap: 10px; margin-top: 20px; align-items: center; }
+  .error { color: var(--red); font-size: 13px; margin-top: 12px; min-height: 0; }
+
+  /* Tables */
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab { font: inherit; font-size: 12px; padding: 6px 12px; border: 0; background: transparent; border-radius: 6px; cursor: pointer; color: #374151; }
+  .tab .n { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: #eef0f4; font-size: 11px; }
+  .tab.active { background: var(--blue); color: #fff; }
+  .tab.active .n { background: rgba(255,255,255,.25); }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #fafbff; }
+  tr:last-child td { border-bottom: 0; }
+  td.id { color: var(--blue); font-weight: 600; white-space: nowrap; }
+  td.desc { max-width: 320px; }
+  td small { display: block; color: var(--muted); font-size: 11px; }
+  td.go { color: var(--muted); text-align: right; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .pill.Pending { background: var(--pending-bg); color: var(--pending); }
+  .pill.In { background: var(--progress-bg); color: var(--progress); }
+  .pill.Resolved { background: var(--resolved-bg); color: var(--resolved); }
+  .tag { display: inline-block; padding: 3px 8px; border-radius: 4px; background: #eef0f4; color: #374151; font-size: 11px; white-space: nowrap; }
+  .tag.blue { background: var(--blue-soft); color: var(--progress); }
+  .foot { font-size: 12px; color: var(--muted); margin-top: 12px; }
+  .empty { color: var(--muted); padding: 20px 0; text-align: center; }
+
+  /* Concern detail */
+  .back { display: inline-block; font-size: 13px; color: #374151; margin-bottom: 14px; }
+  .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .meta .pill { margin-left: auto; }
+  .big-title { font-size: 18px; font-weight: 600; margin: 14px 0 6px; line-height: 1.4; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { position: relative; padding: 0 0 18px 22px; }
+  .timeline li::before { content: ''; position: absolute; left: 3px; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--blue); }
+  .timeline li::after { content: ''; position: absolute; left: 7px; top: 16px; bottom: 0; width: 1px; background: var(--line); }
+  .timeline li:last-child::after { display: none; }
+  .timeline li.muted::before { background: #d1d5db; }
+  .timeline li.muted { color: var(--muted); }
+  .timeline .t { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; font-size: 13px; }
+  .timeline .t span { font-weight: 400; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .timeline p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+  .timeline .reply { margin-top: 6px; background: var(--blue-soft); border-radius: 7px; padding: 9px 11px; color: var(--text); font-size: 13px; }
+
+  .done { text-align: center; padding: 34px 20px; }
+  .check { width: 44px; height: 44px; border-radius: 50%; background: var(--resolved-bg); color: var(--green); display: grid; place-items: center; margin: 0 auto 12px; font-size: 22px; font-weight: 700; }
+  .done .actions { justify-content: center; }
+  .profile-head { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+
+  @media (max-width: 760px) {
+    .layout { flex-direction: column; }
+    aside { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; gap: 8px; overflow-x: auto; padding: 12px; }
+    aside .logo { padding: 0 10px 0 4px; }
+    nav { display: flex; gap: 4px; }
+    nav a { margin: 0; white-space: nowrap; }
+    .signout { margin: 0 0 0 auto; white-space: nowrap; }
+    .content { padding: 20px 16px 50px; }
+    .radios, .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sign in -->
+<div class="auth" id="view-login" hidden>
+  <form class="auth-card" onsubmit="login(event)">
+    <div class="brand"><b>PULSE</b><span class="badge">USTP-CDO</span></div>
+    <div class="seg">
+      <button type="button" data-role="student" class="on">🎓 Student</button>
+      <button type="button" data-role="official">💼 Official</button>
+    </div>
+    <h1 id="login-title">Student sign in</h1>
+    <p class="sub">Sign in with your institutional credentials to track and submit campus concerns.</p>
+    <label for="login-email">School Email</label>
+    <div class="field"><span class="ico">@</span><input id="login-email" type="email" placeholder="m.santos@ustp.edu.ph" required autocomplete="email"></div>
+    <div class="note">✓ @ustp.edu.ph domain required</div>
+    <label for="login-password">Password</label>
+    <div class="field"><span class="ico">🔒</span><input id="login-password" type="password" placeholder="Password" required autocomplete="current-password">
+      <button type="button" class="eye" onclick="peek('login-password', this)">👁</button></div>
+    <div class="row" style="margin-top:12px"><label class="check-line"><input type="checkbox" id="login-remember"> Remember me</label>
+      <a onclick="go('forgot')">Forgot password?</a></div>
+    <button class="btn full" type="submit">Sign in →</button>
+    <div class="error" id="login-error"></div>
+    <div class="center" id="login-register">New student? <a onclick="go('register')">Register</a></div>
+    <div class="school">🏛 University of Science and Technology of Southern Philippines · CDO Campus</div>
+    <div class="hint">Demo: sample users from the database (like maria.santos@ustp.edu.ph or roberto.villaflor@ustp.edu.ph) sign in the first time with password <b>pulse2026</b>.
+      <br><a href="/db.html">View the database tables →</a></div>
+  </form>
+</div>
+
+<!-- Create student account -->
+<div class="auth" id="view-register" hidden>
+  <form class="auth-card" onsubmit="register(event, 'student')">
+    <div class="brand"><b>PULSE</b><span class="badge">USTP-CDO</span></div>
+    <h1>Create Student Account</h1>
+    <p class="sub">Register with your USTP credentials to submit and track campus concerns.</p>
+    <div class="grid2">
+      <div><label>First Name</label><input name="first_name" required maxlength="50" placeholder="e.g. Maria"></div>
+      <div><label>Last Name</label><input name="last_name" required maxlength="50" placeholder="e.g. Santos"></div>
+    </div>
+    <label>School Email</label>
+    <div class="field"><input name="school_email" type="email" required maxlength="100" placeholder="e.g. m.santos@ustp.edu.ph"><span class="ico r">@</span></div>
+    <div class="note">✓ Must be an active @ustp.edu.ph address</div>
+    <label>Program</label><input name="program" required maxlength="100" placeholder="e.g. BS Information Technology">
+    <label>Year Level</label>
+    <select name="year_level" required><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select>
+    <label>Password</label><input name="password" type="password" required minlength="8" placeholder="Create password" autocomplete="new-password">
+    <label>Confirm Password</label><input name="confirm" type="password" required minlength="8" placeholder="Confirm password" autocomplete="new-password">
+    <button class="btn full" type="submit">Create account</button>
+    <div class="error"></div>
+    <div class="center">Already have an account? <a onclick="go('login')">Sign in</a></div>
+  </form>
+</div>
+
+<!-- Create official account -->
+<div class="auth" id="view-register-official" hidden>
+  <form class="auth-card" onsubmit="register(event, 'official')">
+    <div class="brand"><b>PULSE</b><span class="badge">USTP-CDO</span></div>
+    <h1>Create Official Account</h1>
+    <p class="sub">Register with your USTP credentials to receive, handle and respond to student concerns.</p>
+    <div class="grid-title">
+      <div><label>Title</label><select name="title"><option>Dr.</option><option>Engr.</option><option>Mr.</option><option>Ms.</option><option>Mrs.</option><option value="">None</option></select></div>
+      <div><label>First Name</label><input name="first_name" required maxlength="50" placeholder="e.g. Roberto"></div>
+    </div>
+    <label>Last Name</label><input name="last_name" required maxlength="50" placeholder="e.g. Villaflor">
+    <label>School Email</label>
+    <div class="field"><input name="school_email" type="email" required maxlength="100" placeholder="e.g. r.villaflor@ustp.edu.ph"><span class="ico r">@</span></div>
+    <div class="note">✓ Must be an active @ustp.edu.ph address</div>
+    <label>Position or Office Held</label><input name="position" required maxlength="100" placeholder="e.g. Head, Physical Plant and Facilities Office">
+    <label>Password</label><input name="password" type="password" required minlength="8" placeholder="Create password" autocomplete="new-password">
+    <label>Confirm Password</label><input name="confirm" type="password" required minlength="8" placeholder="Confirm password" autocomplete="new-password">
+    <button class="btn full" type="submit">Create account</button>
+    <div class="error"></div>
+    <div class="center">Already have an account? <a onclick="go('login')">Sign in</a></div>
+  </form>
+</div>
+
+<!-- Forgot password -->
+<div class="auth" id="view-forgot" hidden>
+  <div class="auth-card">
+    <div class="brand"><b>PULSE</b><span class="badge">USTP-CDO</span></div>
+    <h1>Forgot password?</h1>
+    <p class="sub">Password reset emails are not set up for this demo yet. Ask your system administrator to reset your account.</p>
+    <button class="btn full" onclick="go('login')">Back to sign in</button>
+  </div>
+</div>
+
+<!-- Signed-in app -->
+<div class="layout" id="view-app" hidden>
+  <aside>
+    <div class="logo"><b>PULSE</b><span>USTP-CDO</span></div>
+    <nav id="nav"></nav>
+    <a class="signout" onclick="signOut()">↪ Sign out</a>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="who"><b id="who-name"></b><span id="who-sub"></span></div>
+      <div class="avatar" id="who-avatar"></div>
+    </div>
+    <div class="content" id="page"></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pill = (s) => `<span class="pill ${esc(String(s).split(' ')[0])}">${esc(s)}</span>`;
+const cid = (id) => '#CON-' + id;
+const fmtDate = (d) => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+const initials = (u) => ((u.first_name || '')[0] || '') + ((u.last_name || '')[0] || '');
+const officialName = (o) => [o.title, o.first_name, o.last_name].filter(Boolean).join(' ');
+
+let session = JSON.parse(localStorage.getItem('pulse_session') || sessionStorage.getItem('pulse_session') || 'null');
+let loginRole = 'student';
+function saveSession(s, remember) {
+  session = s;
+  localStorage.removeItem('pulse_session'); sessionStorage.removeItem('pulse_session');
+  (remember ? localStorage : sessionStorage).setItem('pulse_session', JSON.stringify(s));
+}
+document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => {
+  loginRole = b.dataset.role;
+  document.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b));
+  const official = loginRole === 'official';
+  $('login-title').textContent = official ? 'Official sign in' : 'Student sign in';
+  $('login-email').placeholder = official ? 'r.villaflor@ustp.edu.ph' : 'm.santos@ustp.edu.ph';
+  $('login-register').innerHTML = official
+    ? `New official? <a onclick="go('register-official')">Register</a>` : `New student? <a onclick="go('register')">Register</a>`;
+});
+function peek(id, btn) {
+  const i = $(id);
+  i.type = i.type === 'password' ? 'text' : 'password';
+  btn.style.opacity = i.type === 'text' ? 1 : .6;
+}
+
+async function api(action, params = {}) {
+  const res = await fetch('/api/app', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, token: session && session.token, ...params }),
+  });
+  const data = await res.json();
+  if (res.status === 401 && session) { signOut(); throw new Error(data.error); }
+  if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+  return data;
+}
+
+// ---------- Routing ----------
+const STUDENT_NAV = [['dashboard', 'Dashboard'], ['concerns', 'My concerns'], ['submit', 'Submit a concern'], ['profile', 'Profile']];
+const OFFICIAL_NAV = [['dashboard', 'Dashboard'], ['concerns', 'Assigned concerns'], ['profile', 'Profile']];
+
+function go(path) { location.hash = path; }
+window.addEventListener('hashchange', route);
+
+function route() {
+  const [page, arg] = (location.hash.slice(1) || 'dashboard').split('/');
+  const AUTH = ['login', 'register', 'register-official', 'forgot'];
+  for (const v of [...AUTH, 'app']) $('view-' + v).hidden = true;
+  if (!session) {
+    $('view-' + (AUTH.includes(page) ? page : 'login')).hidden = false;
+    return;
+  }
+  if (AUTH.includes(page)) return go('dashboard');
+  $('view-app').hidden = false;
+  const u = session.user;
+  const student = session.role === 'student';
+  $('who-name').textContent = student ? `${u.first_name} ${u.last_name}` : officialName(u);
+  $('who-sub').textContent = student ? u.program : u.position;
+  $('who-avatar').textContent = initials(u);
+  const nav = student ? STUDENT_NAV : OFFICIAL_NAV;
+  const active = page === 'concern' ? 'concerns' : page;
+  $('nav').innerHTML = nav.map(([p, label]) => `<a class="${p === active ? 'active' : ''}" onclick="go('${p}')">${label}</a>`).join('');
+  const pages = { dashboard, concerns, submit: student ? submitPage : dashboard, concern: concernPage, profile, submitted };
+  (pages[page] || dashboard)(arg);
+  window.scrollTo(0, 0);
+}
+
+function setPage(html) { $('page').innerHTML = html; }
+function loading() { setPage('<p class="empty">Loading…</p>'); }
+function failed(e) {
+  const setup = /doesn't exist/i.test(e.message)
+    ? `<p>The database tables are not created yet.</p><button class="btn" onclick="runSetup()">Create tables and load sample data</button>` : '';
+  setPage(`<div class="card"><p class="error">${esc(e.message)}</p>${setup}</div>`);
+}
+
+// ---------- Sign in / out ----------
+async function login(e) {
+  e.preventDefault();
+  $('login-error').textContent = '';
+  const remember = $('login-remember').checked;
+  try {
+    const s = await api('login', { email: $('login-email').value, password: $('login-password').value, role: loginRole, remember });
+    saveSession(s, remember);
+    go('dashboard'); route();
+  } catch (err) {
+    $('login-error').innerHTML = esc(err.message) + (/doesn't exist/i.test(err.message)
+      ? ' <br><button class="btn" type="button" onclick="runSetup()" style="margin-top:8px">Create tables and load sample data</button>' : '');
+  }
+}
+
+async function register(e, role) {
+  e.preventDefault();
+  const err = e.target.querySelector('.error');
+  err.textContent = '';
+  try {
+    const s = await api('register', { role, ...Object.fromEntries(new FormData(e.target)) });
+    saveSession(s, false);
+    e.target.reset();
+    go('dashboard'); route();
+  } catch (x) { err.textContent = x.message; }
+}
+
+function signOut() {
+  session = null;
+  localStorage.removeItem('pulse_session'); sessionStorage.removeItem('pulse_session');
+  go('login'); route();
+}
+
+async function runSetup() {
+  const res = await fetch('/api/setup', { method: 'POST' });
+  const data = await res.json();
+  if (!res.ok) return alert('Setup failed: ' + data.error);
+  alert('Done! The tables and sample data are ready.');
+  route();
+}
+
+// ---------- Shared pieces ----------
+function loadConcerns() {
+  return session.role === 'student'
+    ? api('studentConcerns')
+    : api('officialConcerns');
+}
+
+function counts(rows) {
+  const c = { Pending: 0, 'In Progress': 0, Resolved: 0 };
+  rows.forEach((r) => c[r.status]++);
+  return c;
+}
+
+function concernTable(rows) {
+  if (!rows.length) return '<p class="empty">No concerns yet.</p>';
+  const official = session.role === 'official';
+  const head = official
+    ? '<th>Concern ID</th><th>Student</th><th>Category</th><th>Description</th><th>Date assigned</th><th>Status</th><th></th>'
+    : '<th>Concern ID</th><th>Category</th><th>Issue description</th><th>Date</th><th>Status</th><th></th>';
+  const body = rows.map((r) => `<tr onclick="go('concern/${r.concern_id}')">
+      <td class="id">${cid(r.concern_id)}</td>
+      ${official ? `<td>${esc(r.student_first_name)} ${esc(r.student_last_name)}<small>${esc(r.program)}</small></td>` : ''}
+      <td><span class="tag">${esc(r.category_name)}</span></td>
+      <td class="desc">${esc(r.description)}</td>
+      <td style="white-space:nowrap">${fmtDate(official ? r.date_assigned : r.date_submitted)}</td>
+      <td>${pill(r.status)}</td>
+      <td class="go">›</td></tr>`).join('');
+  return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+// ---------- Pages ----------
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+}
+
+async function dashboard() {
+  loading();
+  try {
+    const rows = await loadConcerns();
+    const c = counts(rows);
+    const student = session.role === 'student';
+    setPage(`
+      <h1>${greeting()}, ${esc(session.user.first_name)}</h1>
+      <p class="sub">${student ? 'Here is what is happening with your concerns.' : 'Concerns assigned to you.'}</p>
+      <div class="stats">
+        <div class="stat"><small>Pending</small><b>${c.Pending}</b></div>
+        <div class="stat"><small>In progress</small><b>${c['In Progress']}</b></div>
+        <div class="stat"><small>Resolved</small><b>${c.Resolved}</b></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2>${student ? 'My concerns' : 'Assigned concerns'}</h2>
+          ${student ? `<a onclick="go('submit')">+ Submit a concern</a>` : ''}</div>
+        ${concernTable(rows.slice(0, 5))}
+        ${rows.length ? `<div style="text-align:right;margin-top:12px"><a onclick="go('concerns')">View all concerns →</a></div>` : ''}
+      </div>`);
+  } catch (e) { failed(e); }
+}
+
+let filter = 'All';
+async function concerns() {
+  loading();
+  try {
+    const rows = await loadConcerns();
+    const c = counts(rows);
+    const student = session.role === 'student';
+    const draw = () => {
+      const shown = filter === 'All' ? rows : rows.filter((r) => r.status === filter);
+      const tabs = ['All', 'Pending', 'In Progress', 'Resolved'].map((f) =>
+        `<button class="tab ${f === filter ? 'active' : ''}" data-f="${f}">${f}<span class="n">${f === 'All' ? rows.length : c[f]}</span></button>`).join('');
+      setPage(`
+        <h1>${student ? 'My concerns' : 'Assigned concerns'}</h1>
+        <p class="sub">${student ? 'Every concern you have submitted.' : esc(session.user.position)}</p>
+        <div class="card">
+          <div class="tabs">${tabs}</div>
+          ${concernTable(shown)}
+          <div class="foot">Showing ${shown.length} of ${rows.length} concerns</div>
+        </div>`);
+      document.querySelectorAll('.tab').forEach((b) => b.onclick = () => { filter = b.dataset.f; draw(); });
+    };
+    draw();
+  } catch (e) { failed(e); }
+}
+
+async function submitPage() {
+  loading();
+  try {
+    const cats = await api('categories');
+    const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    setPage(`
+      <div class="narrow"><form class="card" onsubmit="submitConcern(event)">
+        <h2 style="margin-bottom:2px">Submit a concern</h2>
+        <p class="sub" style="margin-bottom:6px">Tell us what needs attention.</p>
+        <label>Category</label>
+        <div class="radios">${cats.map((c, i) => `<label class="radio">
+          <input type="radio" name="category_id" value="${c.category_id}" ${i === 0 ? 'checked' : ''}> ${esc(c.category_name)}</label>`).join('')}</div>
+        <label for="desc">Description</label>
+        <textarea id="desc" name="description" maxlength="2000" placeholder="Describe the problem clearly" required
+          oninput="$('desc-count').textContent = this.value.length + ' / 2000'"></textarea>
+        <div class="count" id="desc-count">0 / 2000</div>
+        <div class="row"><label>Date submitted</label><span class="count">Set automatically</span></div>
+        <input value="${today}" disabled>
+        <div class="error" id="submit-error"></div>
+        <div class="actions"><button class="btn" type="submit">Submit</button>
+          <button class="btn ghost" type="button" onclick="go('dashboard')">Cancel</button></div>
+      </form></div>`);
+  } catch (e) { failed(e); }
+}
+
+async function submitConcern(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    const f = Object.fromEntries(new FormData(e.target));
+    const r = await api('submit', f);
+    go('submitted/' + r.concern_id);
+  } catch (err) {
+    $('submit-error').textContent = err.message;
+    btn.disabled = false;
+  }
+}
+
+function submitted(id) {
+  setPage(`<div class="narrow"><div class="card done">
+    <div class="check">✓</div>
+    <h2 style="margin-bottom:4px">Concern submitted</h2>
+    <p class="sub" style="margin:0">Your concern ${cid(esc(id))} was sent. You can track it under My concerns.</p>
+    <div class="actions"><button class="btn" onclick="go('concerns')">View my concerns</button>
+      <button class="btn ghost" onclick="go('submit')">Submit another</button></div>
+  </div></div>`);
+}
+
+async function concernPage(id) {
+  loading();
+  try {
+    const c = await api('concern', { concern_id: id });
+    const student = session.role === 'student';
+    const items = [`<li><div class="t">Submitted <span>${fmtDate(c.date_submitted)}</span></div>
+      <p>Concern submitted via Student Portal.</p></li>`];
+    for (const a of c.assignments) {
+      items.push(`<li><div class="t">Assigned to ${esc(officialName(a))} <span>${fmtDate(a.date_assigned)}</span></div>
+        <p>${esc(a.position)}</p></li>`);
+    }
+    for (const r of c.responses) {
+      items.push(`<li><div class="t">Response <span>${fmtDate(r.response_date)}</span></div>
+        <div class="reply"><b>${esc(officialName(r))}:</b> ${esc(r.response_message)}</div></li>`);
+    }
+    if (!c.responses.length) items.push('<li class="muted"><div class="t">No response yet</div></li>');
+    if (c.status === 'Resolved') items.push('<li><div class="t">Resolved</div></li>');
+
+    const mine = !student && c.assignments.some((a) => a.official_id === session.user.official_id);
+    const respond = mine ? `
+      <form class="card" onsubmit="respond(event, ${c.concern_id})">
+        <h3>Respond</h3>
+        <textarea name="message" maxlength="2000" placeholder="Write a response to the student"></textarea>
+        <label>Status</label>
+        <select name="status">${['Pending', 'In Progress', 'Resolved'].map((s) =>
+          `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+        <div class="count" style="text-align:left">Select a new status</div>
+        <div class="error" id="respond-error"></div>
+        <div class="actions"><button class="btn" type="submit">Submit response</button></div>
+      </form>` : '';
+
+    setPage(`<div class="narrow">
+      <a class="back" onclick="go('concerns')">← Back to ${student ? 'My concerns' : 'assigned concerns'}</a>
+      <div class="card">
+        <div class="meta"><span class="tag">${cid(c.concern_id)}</span><span class="tag blue">${esc(c.category_name)}</span>
+          ${fmtDate(c.date_submitted)} ${pill(c.status)}</div>
+        <div class="big-title">${esc(c.description)}</div>
+        ${student ? '' : `<div class="count" style="text-align:left">Submitted by ${esc(c.student_first_name)} ${esc(c.student_last_name)}, ${esc(c.program)}</div>`}
+      </div>
+      <div class="card"><h3>Timeline</h3><ul class="timeline">${items.join('')}</ul></div>
+      ${respond}
+    </div>`);
+  } catch (e) { failed(e); }
+}
+
+async function respond(e, id) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    const f = Object.fromEntries(new FormData(e.target));
+    await api('respond', { concern_id: id, ...f });
+    concernPage(id);
+  } catch (err) {
+    $('respond-error').textContent = err.message;
+    btn.disabled = false;
+  }
+}
+
+function profile() {
+  const u = session.user;
+  const student = session.role === 'student';
+  const fields = student
+    ? [['Full name', `${u.first_name} ${u.last_name}`], ['Student ID', u.student_id], ['School email', u.school_email],
+       ['Program', u.program], ['Year level', u.year_level]]
+    : [['Full name', officialName(u)], ['Official ID', u.official_id], ['School email', u.school_email], ['Position', u.position]];
+  setPage(`<div class="narrow">
+    <h1>${student ? 'Student' : 'Official'} Profile</h1><p class="sub"></p>
+    <div class="card">
+      <div class="profile-head"><div class="avatar big">${esc(initials(u))}</div>
+        <div><b style="font-size:16px">${esc(fields[0][1])}</b><div class="count" style="text-align:left">${esc(student ? u.program : u.position)}</div></div></div>
+      <div class="grid2">${fields.map(([k, v]) => `<div><label>${k}</label><input value="${esc(v)}" disabled></div>`).join('')}</div>
+    </div></div>`);
+}
+
+route();
+</script>
+</body>
+</html>

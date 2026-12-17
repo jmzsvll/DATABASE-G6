@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PULSE – IT2R3 Group 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1f3bd6; --blue-soft: #e4e9fd; --bg: #f4f5f7; --card: #fff; --line: #e6e8ee;
+    --text: #111827; --muted: #6b7280; --red: #dc2626;
+    --pending-bg: #fff4d6; --pending: #b7791f; --progress-bg: #dfe6fd; --progress: #2a44c9;
+    --resolved-bg: #dcf3e4; --resolved: #1f7a43;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  .layout { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  aside { width: 220px; background: #fff; border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+  .logo { padding: 0 8px 22px; }
+  .logo b { display: block; color: var(--blue); font-size: 20px; font-weight: 700; letter-spacing: .02em; }
+  .logo span { font-size: 11px; color: var(--muted); letter-spacing: .05em; }
+  nav a { display: block; padding: 9px 12px; border-radius: 6px; color: #374151; text-decoration: none; margin-bottom: 4px; cursor: pointer; }
+  nav a:hover { background: var(--bg); }
+  nav a.active { background: var(--blue); color: #fff; font-weight: 500; }
+  .side-foot { margin-top: auto; padding: 0 12px; font-size: 12px; color: var(--muted); }
+
+  /* Top bar */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { height: 60px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; padding: 0 28px; gap: 10px; }
+  .who { text-align: right; line-height: 1.25; }
+  .who b { display: block; font-size: 13px; }
+  .who span { font-size: 11px; color: var(--muted); }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+  .content { padding: 28px 36px 60px; max-width: 1150px; width: 100%; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+
+  /* Cards */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .stat, .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .stat { padding: 16px 18px; }
+  .stat small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  .stat b { display: block; font-size: 28px; margin-top: 6px; }
+  .card { padding: 20px 22px; margin-bottom: 22px; }
+  .card h2 { font-size: 17px; margin: 0 0 14px; }
+
+  /* Buttons */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip { font: inherit; font-size: 13px; padding: 7px 14px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; color: #374151; }
+  .chip:hover { border-color: var(--blue); color: var(--blue); }
+  .chip.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); font-weight: 500; }
+  .btn { font: inherit; font-size: 13px; font-weight: 500; padding: 8px 18px; border: 0; background: var(--blue); color: #fff; border-radius: 6px; cursor: pointer; }
+  .btn:hover { filter: brightness(1.1); }
+  textarea { width: 100%; min-height: 130px; font: 13px/1.55 ui-monospace, Menlo, Consolas, monospace; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fafbfc; resize: vertical; }
+  textarea:focus { outline: 2px solid var(--blue-soft); border-color: var(--blue); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.id { color: var(--blue); font-weight: 600; white-space: nowrap; }
+  td.null { color: #9ca3af; font-style: italic; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .pill.Pending { background: var(--pending-bg); color: var(--pending); }
+  .pill.In { background: var(--progress-bg); color: var(--progress); }
+  .pill.Resolved { background: var(--resolved-bg); color: var(--resolved); }
+  .tag { display: inline-block; padding: 3px 8px; border-radius: 4px; background: #eef0f4; color: #374151; font-size: 11px; white-space: nowrap; }
+  .status { margin: 4px 0 12px; color: var(--muted); font-size: 13px; min-height: 18px; }
+  .status.error { color: var(--red); }
+  .link { color: var(--blue); font-weight: 500; text-decoration: none; cursor: pointer; float: right; margin-top: 12px; font-size: 13px; }
+
+  #setup { display: none; background: #fff8e6; border: 1px solid #f6d98b; border-radius: 10px; padding: 14px 18px; margin-bottom: 22px; }
+  #setup p { margin: 0 0 10px; }
+  section { display: none; }
+  section.show { display: block; }
+
+  @media (max-width: 760px) {
+    .layout { flex-direction: column; }
+    aside { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; gap: 8px; overflow-x: auto; padding: 12px; }
+    .logo { padding: 0 10px 0 4px; }
+    nav { display: flex; gap: 4px; }
+    nav a { margin: 0; white-space: nowrap; }
+    .side-foot { display: none; }
+    .content { padding: 20px 16px 50px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="logo"><b>PULSE</b><span>USTP-CDO</span></div>
+    <nav>
+      <a data-page="dashboard" class="active">Dashboard</a>
+      <a data-page="tables">Tables</a>
+      <a data-page="reports">Reports</a>
+      <a data-page="query">SQL query</a>
+    </nav>
+    <div class="side-foot"><a href="/" style="color:var(--accent,#1f3bd6);text-decoration:none">← Back to PULSE app</a><br><br>IT2R3 · Group 6</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="who"><b>Group 6</b><span>IT2R3 · Database Project</span></div>
+      <div class="avatar">G6</div>
+    </div>
+
+    <div class="content">
+      <div id="setup">
+        <p>The tables are not created yet.</p>
+        <button class="btn" onclick="runSetup()">Create tables and load sample data</button>
+      </div>
+
+      <!-- Dashboard -->
+      <section id="page-dashboard" class="show">
+        <h1>PULSE Dashboard</h1>
+        <p class="sub">Student concerns about school facilities, live from the database.</p>
+        <div class="stats">
+          <div class="stat"><small>Pending</small><b id="st-pending">–</b></div>
+          <div class="stat"><small>In progress</small><b id="st-progress">–</b></div>
+          <div class="stat"><small>Resolved</small><b id="st-resolved">–</b></div>
+          <div class="stat"><small>Students</small><b id="st-students">–</b></div>
+        </div>
+        <div class="card">
+          <h2>Recent concerns</h2>
+          <div class="table-wrap" id="dash-table"></div>
+          <a class="link" data-goto="tables">View all tables →</a>
+          <div style="clear:both"></div>
+        </div>
+      </section>
+
+      <!-- Tables -->
+      <section id="page-tables">
+        <h1>Tables</h1>
+        <p class="sub">The six tables of the PULSE database.</p>
+        <div class="card">
+          <div class="chips" id="table-chips"></div>
+          <div class="status" id="tables-status"></div>
+          <div class="table-wrap" id="tables-result"></div>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="page-reports">
+        <h1>Reports</h1>
+        <p class="sub">PULSE reporting queries.</p>
+        <div class="card">
+          <div class="chips" id="report-chips"></div>
+          <div class="status" id="reports-status"></div>
+          <div class="table-wrap" id="reports-result"></div>
+        </div>
+      </section>
+
+      <!-- SQL query -->
+      <section id="page-query">
+        <h1>SQL query</h1>
+        <p class="sub">Type one SELECT, SHOW or DESCRIBE query and run it on the live database.</p>
+        <div class="card">
+          <textarea id="sql">SELECT * FROM concern;</textarea>
+          <div style="margin:12px 0"><button class="btn" onclick="runBox()">Run query</button></div>
+          <div class="status" id="query-status"></div>
+          <div class="table-wrap" id="query-result"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const TABLES = ['student', 'category', 'official', 'concern', 'assignment', 'response'];
+const REPORTS = {
+  'Full trail of each concern': `SELECT c.concern_id, s.first_name AS student_first_name, s.last_name AS student_last_name,
+ cat.category_name, c.status,
+ o.first_name AS official_first_name, o.last_name AS official_last_name,
+ a.date_assigned, r.response_message, r.response_date
+FROM concern c
+JOIN student s ON s.student_id = c.student_id
+JOIN category cat ON cat.category_id = c.category_id
+JOIN assignment a ON a.concern_id = c.concern_id
+JOIN official o ON o.official_id = a.official_id
+LEFT JOIN response r ON r.assignment_id = a.assignment_id
+ORDER BY c.concern_id, r.response_date;`,
+  'Concerns per status': `SELECT status, COUNT(*) AS total FROM concern GROUP BY status;`,
+  'Concerns per category': `SELECT cat.category_name, COUNT(*) AS total
+FROM concern c
+JOIN category cat ON cat.category_id = c.category_id
+GROUP BY cat.category_name;`,
+  'No response yet': `SELECT c.concern_id, c.description, c.status
+FROM concern c
+JOIN assignment a ON a.concern_id = c.concern_id
+LEFT JOIN response r ON r.assignment_id = a.assignment_id
+WHERE r.response_id IS NULL;`,
+  'Resolved but no response (should be empty)': `SELECT c.concern_id, c.status
+FROM concern c
+WHERE c.status = 'Resolved'
+ AND NOT EXISTS (
+  SELECT 1 FROM assignment a
+  JOIN response r ON r.assignment_id = a.assignment_id
+  WHERE a.concern_id = c.concern_id
+ );`,
+  'Official workload': `SELECT o.official_id, CONCAT(o.title, ' ', o.first_name, ' ', o.last_name) AS official,
+ o.position, COUNT(a.assignment_id) AS concerns_assigned
+FROM official o
+LEFT JOIN assignment a ON a.official_id = o.official_id
+GROUP BY o.official_id, o.title, o.first_name, o.last_name, o.position
+ORDER BY concerns_assigned DESC;`,
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Navigation
+function show(page) {
+  document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('active', a.dataset.page === page));
+  document.querySelectorAll('section').forEach((s) => s.classList.toggle('show', s.id === 'page-' + page));
+  if (location.hash !== '#' + page) history.replaceState(null, '', '#' + page);
+}
+document.querySelectorAll('[data-page]').forEach((a) => a.onclick = () => show(a.dataset.page));
+document.querySelectorAll('[data-goto]').forEach((a) => a.onclick = () => show(a.dataset.goto));
+
+// Talk to the database
+async function query(sql) {
+  const res = await fetch('/api/query', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sql }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    if (/doesn't exist/i.test(data.error || '')) $('setup').style.display = 'block';
+    throw new Error(data.error || 'Something went wrong.');
+  }
+  return data;
+}
+
+async function runInto(where, sql) {
+  const status = $(where + '-status');
+  status.className = 'status';
+  status.textContent = 'Running…';
+  $(where + '-result').innerHTML = '';
+  try {
+    const { columns, rows } = await query(sql);
+    $(where + '-result').innerHTML = renderTable(columns, rows);
+    status.textContent = `${rows.length} row(s)`;
+  } catch (e) {
+    status.className = 'status error';
+    status.textContent = e.message;
+  }
+}
+
+function renderTable(columns, rows) {
+  if (!columns.length) return '';
+  let html = '<table><thead><tr>' + columns.map((c) => `<th>${esc(c.replace(/_/g, ' '))}</th>`).join('') + '</tr></thead><tbody>';
+  for (const r of rows) html += '<tr>' + columns.map((c, i) => cell(c, r[c], i)).join('') + '</tr>';
+  return html + '</tbody></table>';
+}
+
+function cell(col, v, i) {
+  if (v === null) return '<td class="null">NULL</td>';
+  if (col === 'status') return `<td><span class="pill ${esc(String(v).split(' ')[0])}">${esc(v)}</span></td>`;
+  if (col === 'category_name') return `<td><span class="tag">${esc(v)}</span></td>`;
+  if (i === 0 && /_id$/.test(col)) return `<td class="id">#${esc(v)}</td>`;
+  return `<td>${esc(v)}</td>`;
+}
+
+// Dashboard
+async function loadDashboard() {
+  try {
+    const counts = await query('SELECT status, COUNT(*) AS total FROM concern GROUP BY status');
+    const by = Object.fromEntries(counts.rows.map((r) => [r.status, r.total]));
+    $('st-pending').textContent = by['Pending'] || 0;
+    $('st-progress').textContent = by['In Progress'] || 0;
+    $('st-resolved').textContent = by['Resolved'] || 0;
+    const students = await query('SELECT COUNT(*) AS n FROM student');
+    $('st-students').textContent = students.rows[0].n;
+    const recent = await query(`SELECT c.concern_id, cat.category_name, c.description, c.date_submitted, c.status
+FROM concern c JOIN category cat ON cat.category_id = c.category_id
+ORDER BY c.date_submitted DESC LIMIT 6`);
+    $('dash-table').innerHTML = renderTable(recent.columns, recent.rows);
+  } catch (e) {
+    $('dash-table').innerHTML = `<p class="status error">${esc(e.message)}</p>`;
+  }
+}
+
+// Tables and reports pickers
+function chips(where, items, target) {
+  for (const [label, sql] of items) {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = label;
+    b.onclick = () => {
+      $(where).querySelectorAll('.chip').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      runInto(target, sql);
+    };
+    $(where).appendChild(b);
+  }
+}
+chips('table-chips', TABLES.map((t) => [t, `SELECT * FROM ${t}`]), 'tables');
+chips('report-chips', Object.entries(REPORTS), 'reports');
+
+function runBox() { runInto('query', $('sql').value); }
+
+async function runSetup() {
+  const res = await fetch('/api/setup', { method: 'POST' });
+  const data = await res.json();
+  if (!res.ok) return alert('Setup failed: ' + data.error);
+  $('setup').style.display = 'none';
+  loadDashboard();
+}
+
+// Start
+$('table-chips').firstChild.click();
+$('report-chips').firstChild.click();
+show((location.hash || '#dashboard').slice(1));
+loadDashboard();
+</script>
+</body>
+</html>
