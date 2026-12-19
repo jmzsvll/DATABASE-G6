@@ -41,14 +41,41 @@ function readToken(token) {
   return { role, id: Number(id) };
 }
 
-// Which official gets a new concern, by category (used when a student submits).
-const ROUTING = {
-  'Classrooms and Offices': 300004,
-  'Restrooms and Sanitation': 300007,
-  'Laboratories and ICT': 300005,
-  'Library and Learning Spaces': 300006,
-  'Gym, Grounds and Safety': 300010,
+// Each official's department (the category of concerns they handle).
+// Kept in its own table so the six PULSE tables stay exactly as designed.
+const DEPARTMENT_TABLE = `CREATE TABLE IF NOT EXISTS official_department (
+  official_id INT NOT NULL,
+  category_id INT NOT NULL,
+  PRIMARY KEY (official_id, category_id),
+  CONSTRAINT fk_dept_official FOREIGN KEY (official_id) REFERENCES official(official_id),
+  CONSTRAINT fk_dept_category FOREIGN KEY (category_id) REFERENCES category(category_id)
+) ENGINE=INNODB`;
+
+// Departments of the 10 sample officials (from setup.sql), by their position.
+// Only used for an official who has no department yet.
+const SAMPLE_DEPARTMENTS = {
+  300001: 'Classrooms and Offices',      // Dean, CITC
+  300002: 'Classrooms and Offices',      // Dean, CEA
+  300003: 'Gym, Grounds and Safety',     // Director, Student Affairs
+  300004: 'Classrooms and Offices',      // Head, Physical Plant and Facilities
+  300005: 'Laboratories and ICT',        // Director, ICT Services
+  300006: 'Library and Learning Spaces', // Head Librarian
+  300007: 'Restrooms and Sanitation',    // Supervisor, Janitorial and Grounds
+  300008: 'Classrooms and Offices',      // Electrician, Maintenance Unit
+  300009: 'Laboratories and ICT',        // Dean, CSM
+  300010: 'Gym, Grounds and Safety',     // Campus Safety and Sanitation Officer
 };
+
+// Gives every official in a department an assignment for every concern in that department.
+// Safe to run again: it only adds rows that are missing.
+const SYNC_ASSIGNMENTS = `
+INSERT INTO assignment (concern_id, official_id, date_assigned)
+SELECT c.concern_id, d.official_id, CURRENT_DATE
+FROM concern c
+JOIN official_department d ON d.category_id = c.category_id
+WHERE NOT EXISTS (
+  SELECT 1 FROM assignment a WHERE a.concern_id = c.concern_id AND a.official_id = d.official_id
+)`;
 const STATUSES = ['Pending', 'In Progress', 'Resolved'];
 
 class UserError extends Error {
@@ -63,8 +90,33 @@ SELECT c.concern_id, c.description, c.status, c.date_submitted,
 FROM concern c
 JOIN category cat ON cat.category_id = c.category_id
 JOIN student s ON s.student_id = c.student_id
-LEFT JOIN assignment a ON a.assignment_id = (
-  SELECT MAX(a2.assignment_id) FROM assignment a2 WHERE a2.concern_id = c.concern_id)`;
+LEFT JOIN (
+  SELECT concern_id, MAX(date_assigned) AS date_assigned FROM assignment GROUP BY concern_id
+) a ON a.concern_id = c.concern_id`;
+
+async function canHandle(db, official_id, concern_id) {
+  const [rows] = await db.query(
+    'SELECT 1 FROM assignment WHERE concern_id = ? AND official_id = ? LIMIT 1', [concern_id, official_id]);
+  return rows.length > 0;
+}
+
+// Creates the extra tables if needed and gives the sample officials their departments.
+let prepared = false;
+async function prepare(db) {
+  if (prepared) return;
+  await db.query(ACCOUNT_TABLE);
+  await db.query(DEPARTMENT_TABLE);
+  for (const [official_id, name] of Object.entries(SAMPLE_DEPARTMENTS)) {
+    await db.query(
+      `INSERT INTO official_department (official_id, category_id)
+       SELECT o.official_id, c.category_id FROM official o, category c
+       WHERE o.official_id = ? AND c.category_name = ?
+         AND NOT EXISTS (SELECT 1 FROM official_department d WHERE d.official_id = o.official_id)`,
+      [official_id, name]);
+  }
+  await db.query(SYNC_ASSIGNMENTS);
+  prepared = true;
+}
 
 function need(me, role) {
   if (!me || me.role !== role) throw new UserError('Please sign in again.', 401);
@@ -102,7 +154,7 @@ const actions = {
     const password = String(p.password || '');
     const fields = role === 'student'
       ? ['first_name', 'last_name', 'program', 'year_level']
-      : ['first_name', 'last_name', 'position'];
+      : ['first_name', 'last_name', 'position', 'category_id'];
     const values = fields.map((f) => String(p[f] || '').trim());
     if (values.some((x) => !x) || !email) throw new UserError('Fill in every field.');
     if (!email.endsWith(DOMAIN)) throw new UserError(`Use your ${DOMAIN} school email.`);
@@ -118,10 +170,15 @@ const actions = {
         id = r.insertId;
       } else {
         const title = String(p.title || '').trim() || null;
+        const [cat] = await db.query('SELECT category_id FROM category WHERE category_id = ?', [values[3]]);
+        if (!cat.length) throw new UserError('Pick your department.');
         const [r] = await db.query(
           'INSERT INTO official (title, first_name, last_name, school_email, position) VALUES (?, ?, ?, ?, ?)',
           [title, values[0], values[1], email, values[2]]);
         id = r.insertId;
+        await db.query('INSERT INTO official_department (official_id, category_id) VALUES (?, ?)', [id, values[3]]);
+        // Give the new official every concern already in their department.
+        await db.query(SYNC_ASSIGNMENTS);
       }
       await db.query('INSERT INTO account (school_email, role, password_hash) VALUES (?, ?, ?)', [email, role, hashPassword(password)]);
       await db.commit();
@@ -131,6 +188,25 @@ const actions = {
       await db.rollback();
       throw err;
     }
+  },
+
+  // The departments of the signed-in official.
+  async myDepartments(db, _p, me) {
+    const official_id = need(me, 'official');
+    const [rows] = await db.query(
+      `SELECT c.category_id, c.category_name FROM official_department d
+       JOIN category c ON c.category_id = d.category_id WHERE d.official_id = ?`, [official_id]);
+    return rows;
+  },
+
+  // An official picks a department and gets all its concerns.
+  async setDepartment(db, { category_id }, me) {
+    const official_id = need(me, 'official');
+    const [cat] = await db.query('SELECT category_id FROM category WHERE category_id = ?', [category_id]);
+    if (!cat.length) throw new UserError('Pick your department.');
+    await db.query('INSERT IGNORE INTO official_department (official_id, category_id) VALUES (?, ?)', [official_id, category_id]);
+    await db.query(SYNC_ASSIGNMENTS);
+    return { ok: true };
   },
 
   async categories(db) {
@@ -147,8 +223,9 @@ const actions = {
   async officialConcerns(db, _p, me) {
     const official_id = need(me, 'official');
     const [rows] = await db.query(
-      `${CONCERN_LIST} WHERE c.concern_id IN (SELECT concern_id FROM assignment WHERE official_id = ?)
-       ORDER BY a.date_assigned DESC, c.concern_id DESC`, [official_id]);
+      `${CONCERN_LIST}
+       WHERE c.concern_id IN (SELECT concern_id FROM assignment WHERE official_id = ?)
+       ORDER BY c.date_submitted DESC, c.concern_id DESC`, [official_id]);
     return rows;
   },
 
@@ -167,11 +244,11 @@ const actions = {
        FROM response r JOIN assignment a ON a.assignment_id = r.assignment_id
        JOIN official o ON o.official_id = a.official_id
        WHERE a.concern_id = ? ORDER BY r.response_date, r.response_id`, [concern_id]);
-    if (me.role === 'official' && !assignments.some((a) => a.official_id === me.id)) throw new UserError('Concern not found.');
+    if (me.role === 'official' && !(await canHandle(db, me.id, concern_id))) throw new UserError('Concern not found.');
     return { ...c[0], assignments, responses };
   },
 
-  // Student submits a concern. It is assigned to the official in charge of that category.
+  // Student submits a concern. It is assigned to every official in that department.
   async submit(db, { category_id, description }, me) {
     const student_id = need(me, 'student');
     description = String(description || '').trim();
@@ -182,13 +259,10 @@ const actions = {
       const [r] = await db.query(
         'INSERT INTO concern (student_id, category_id, description) VALUES (?, ?, ?)',
         [student_id, category_id, description]);
-      const [cat] = await db.query('SELECT category_name FROM category WHERE category_id = ?', [category_id]);
-      const official = ROUTING[cat[0] && cat[0].category_name];
-      if (official) {
-        await db.query(
-          'INSERT INTO assignment (concern_id, official_id, date_assigned) VALUES (?, ?, CURRENT_DATE)',
-          [r.insertId, official]);
-      }
+      await db.query(
+        `INSERT INTO assignment (concern_id, official_id, date_assigned)
+         SELECT ?, official_id, CURRENT_DATE FROM official_department WHERE category_id = ?`,
+        [r.insertId, category_id]);
       await db.commit();
       return { concern_id: r.insertId };
     } catch (err) {
@@ -197,21 +271,23 @@ const actions = {
     }
   },
 
-  // Official responds to an assigned concern and sets its status.
+  // Official responds to a concern assigned to them and sets its status.
   async respond(db, { concern_id, message, status }, me) {
     const official_id = need(me, 'official');
     message = String(message || '').trim();
     if (!STATUSES.includes(status)) throw new UserError('Pick a valid status.');
-    const [a] = await db.query(
-      'SELECT assignment_id FROM assignment WHERE concern_id = ? AND official_id = ? ORDER BY assignment_id DESC LIMIT 1',
-      [concern_id, official_id]);
-    if (!a.length) throw new UserError('This concern is not assigned to you.');
+    if (!(await canHandle(db, official_id, concern_id))) throw new UserError('This concern is not assigned to you.');
     if (status === 'Resolved' && !message) {
-      const [prev] = await db.query('SELECT 1 FROM response WHERE assignment_id = ? LIMIT 1', [a[0].assignment_id]);
+      const [prev] = await db.query(
+        `SELECT 1 FROM response r JOIN assignment a ON a.assignment_id = r.assignment_id
+         WHERE a.concern_id = ? LIMIT 1`, [concern_id]);
       if (!prev.length) throw new UserError('Write a response before marking the concern Resolved.');
     }
     await db.beginTransaction();
     try {
+      const [a] = await db.query(
+        'SELECT assignment_id FROM assignment WHERE concern_id = ? AND official_id = ? ORDER BY assignment_id DESC LIMIT 1',
+        [concern_id, official_id]);
       if (message) {
         if (message.length > 2000) throw new UserError('Response is too long (2000 characters max).');
         await db.query(
@@ -237,7 +313,7 @@ module.exports = async (req, res) => {
   try {
     const me = PUBLIC.includes(action) ? null : readToken(token);
     db = await connect();
-    await db.query(ACCOUNT_TABLE);
+    await prepare(db);
     res.json(await fn(db, params, me));
   } catch (err) {
     let msg = err.message;

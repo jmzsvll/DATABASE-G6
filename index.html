@@ -227,6 +227,15 @@
     <div class="field"><input name="school_email" type="email" required maxlength="100" placeholder="e.g. r.villaflor@ustp.edu.ph"><span class="ico r">@</span></div>
     <div class="note">✓ Must be an active @ustp.edu.ph address</div>
     <label>Position or Office Held</label><input name="position" required maxlength="100" placeholder="e.g. Head, Physical Plant and Facilities Office">
+    <label>Department (concerns you will handle)</label>
+    <select name="category_id" required>
+      <option value="" disabled selected>Choose a department</option>
+      <option value="200001">Classrooms and Offices</option>
+      <option value="200002">Restrooms and Sanitation</option>
+      <option value="200003">Laboratories and ICT</option>
+      <option value="200004">Library and Learning Spaces</option>
+      <option value="200005">Gym, Grounds and Safety</option>
+    </select>
     <label>Password</label><input name="password" type="password" required minlength="8" placeholder="Create password" autocomplete="new-password">
     <label>Confirm Password</label><input name="confirm" type="password" required minlength="8" placeholder="Confirm password" autocomplete="new-password">
     <button class="btn full" type="submit">Create account</button>
@@ -420,6 +429,10 @@ function greeting() {
 async function dashboard() {
   loading();
   try {
+    if (session.role === 'official') {
+      const depts = await api('myDepartments');
+      if (!depts.length) return pickDepartment();
+    }
     const rows = await loadConcerns();
     const c = counts(rows);
     const student = session.role === 'student';
@@ -440,6 +453,28 @@ async function dashboard() {
   } catch (e) { failed(e); }
 }
 
+// Shown to an official who has no department yet.
+async function pickDepartment() {
+  const cats = await api('categories');
+  setPage(`<div class="narrow"><form class="card" onsubmit="saveDepartment(event)">
+    <h2 style="margin-bottom:2px">Choose your department</h2>
+    <p class="sub" style="margin-bottom:6px">Pick the concerns you handle. You will see every concern in this department.</p>
+    <label>Department</label>
+    <div class="radios">${cats.map((c, i) => `<label class="radio">
+      <input type="radio" name="category_id" value="${c.category_id}" ${i === 0 ? 'checked' : ''}> ${esc(c.category_name)}</label>`).join('')}</div>
+    <div class="error" id="dept-error"></div>
+    <div class="actions"><button class="btn" type="submit">Save</button></div>
+  </form></div>`);
+}
+
+async function saveDepartment(e) {
+  e.preventDefault();
+  try {
+    await api('setDepartment', Object.fromEntries(new FormData(e.target)));
+    dashboard();
+  } catch (err) { $('dept-error').textContent = err.message; }
+}
+
 let filter = 'All';
 async function concerns() {
   loading();
@@ -453,7 +488,7 @@ async function concerns() {
         `<button class="tab ${f === filter ? 'active' : ''}" data-f="${f}">${f}<span class="n">${f === 'All' ? rows.length : c[f]}</span></button>`).join('');
       setPage(`
         <h1>${student ? 'My concerns' : 'Assigned concerns'}</h1>
-        <p class="sub">${student ? 'Every concern you have submitted.' : esc(session.user.position)}</p>
+        <p class="sub">${student ? 'Every concern you have submitted.' : esc(session.user.position) + ' · concerns assigned to you'}</p>
         <div class="card">
           <div class="tabs">${tabs}</div>
           ${concernTable(shown)}
@@ -532,7 +567,7 @@ async function concernPage(id) {
     if (!c.responses.length) items.push('<li class="muted"><div class="t">No response yet</div></li>');
     if (c.status === 'Resolved') items.push('<li><div class="t">Resolved</div></li>');
 
-    const mine = !student && c.assignments.some((a) => a.official_id === session.user.official_id);
+    const mine = !student;
     const respond = mine ? `
       <form class="card" onsubmit="respond(event, ${c.concern_id})">
         <h3>Respond</h3>
